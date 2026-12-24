@@ -1,0 +1,41 @@
+{
+  "name": "agent-browser-plugin-platinum",
+  "version": "0.1.0",
+  "description": "agent-browser browser.provider plugin that runs agent-browser in Platinum cloud browsers.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "agent-browser-plugin-platinum": "bin/agent-browser-plugin-platinum.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@platinum-dev/sdk": "^0.13.7"
+  },
+  "keywords": [
+    "agent-browser",
+    "agent-browser-plugin",
+    "cdp",
+    "cloud-browser",
+    "platinum",
+    "browser-automation"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kortix-ai/agent-browser-plugin-platinum.git"
+  },
+  "homepage": "https://github.com/kortix-ai/agent-browser-plugin-platinum#readme",
+  "bugs": {
+    "url": "https://github.com/kortix-ai/agent-browser-plugin-platinum/issues"
+  }
+}
