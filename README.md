@@ -20,7 +20,7 @@ npm install -g agent-browser
 agent-browser plugin add kortix-ai/agent-browser-plugin-platinum
 ```
 
-`plugin add` asks the plugin for its manifest and writes this entry to `~/.agent-browser/config.json` (add `--project` for `./agent-browser.json`):
+`plugin add` asks the plugin for its manifest and writes this entry to `~/.agent-browser/config.json`:
 
 ```json
 {
@@ -31,9 +31,23 @@ agent-browser plugin add kortix-ai/agent-browser-plugin-platinum
 }
 ```
 
+agent-browser then runs `npx` for every launch and close, and `npx` checks GitHub each time: about 1.5 seconds per call in our runs. To skip that, install the plugin once and point the entry at its command:
+
+```bash
+npm install -g github:kortix-ai/agent-browser-plugin-platinum
+```
+
+```json
+{
+  "name": "platinum",
+  "command": "agent-browser-plugin-platinum",
+  "capabilities": ["browser.provider", "platinum.check"]
+}
+```
+
 You do not need `agent-browser install`: the browser runs on Platinum, not on your machine.
 
-Requirements: Node.js 18 or newer, agent-browser 0.45 or newer (tested with 0.45.1), and a Platinum API key. A key with the `browsers:write` scope covers every call the plugin makes. Create one in the Platinum dashboard under **API Keys**.
+Requirements: Node.js 18 or newer, agent-browser with `browser.provider` plugins (tested with 0.45.1), and a Platinum API key. A key with the `browsers:write` scope covers every call the plugin makes. Create one in the Platinum dashboard under **API Keys**.
 
 ## Use
 
@@ -95,6 +109,23 @@ Every browser is tagged with `created_by=agent-browser-plugin-platinum` and `age
 The create carries no `Idempotency-Key`, on purpose: if the plugin dies mid-create, the API stops the create and deletes the browser itself.
 
 The idle timeout defaults to `0` because a paused browser has no expiry. An idle pause would stop the maximum-duration clock, and a browser whose agent-browser died would stay paused, billed for its disk, until you delete it.
+
+## Measured
+
+agent-browser 0.45.1 on Linux, against Platinum's development deployment (region `eu-west`), 2026-12-24. Each run: `open https://example.com`, `get title`, `snapshot -i`, `click @e1`, `get url`, `screenshot`, `close`. All passed.
+
+| Step | `plugin add` (npx), 4 runs | Global install, 4 runs |
+| --- | --- | --- |
+| First `open`, from command to loaded page: daemon start, plugin, create, CDP connect, navigation | 3.53 to 3.86 s, median 3.73 s | 1.85 to 5.08 s, median 1.92 s |
+| Platinum create inside that | 0.76 to 0.85 s | 0.68 to 4.04 s, median 0.79 s |
+| `close`, until the browser is deleted | 1.78 to 1.96 s | 0.26 to 0.31 s |
+| `DELETE` inside that | 86 to 128 ms | 86 to 131 ms |
+
+The other commands do not involve the plugin: `snapshot -i` took 0.17 to 0.26 s, `click @e1` with its navigation 0.71 to 0.93 s, and `screenshot` 0.13 to 0.25 s.
+
+After every `close`, `GET /v1/browsers/{id}` answered `deleted`.
+
+A crash: with `PLATINUM_MAX_DURATION_MINUTES=1`, we killed the agent-browser daemon with SIGKILL right after `open`. Platinum deleted the orphaned browser 25 seconds after its `expires_at`, 85 seconds after it started.
 
 ## Limits
 
