@@ -153,3 +153,7 @@ The tests start a fake Platinum API on a loopback port and run the plugin exactl
 ## License
 
 MIT
+
+## See also
+
+- [Headless browser test](https://headless-check.pages.dev/): what a site can see about the browser agent-browser drives
